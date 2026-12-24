@@ -5,6 +5,9 @@ import {
   onSnapshot, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ensureUserProfile } from "./user-profile.js";
+import { initThemeToggle } from "./theme.js";
+
+initThemeToggle();
 
 // Keep this list in sync with the isAdmin() UID list in firestore.rules.
 // Only these accounts get the "Assigned by" override in the task form.

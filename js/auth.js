@@ -5,6 +5,9 @@ import {
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { ensureUserProfile } from "./user-profile.js";
+import { initThemeToggle } from "./theme.js";
+
+initThemeToggle();
 
 const form = document.getElementById("login-form");
 const errorMsg = document.getElementById("error-msg");

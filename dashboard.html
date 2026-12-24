@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bathla Task Manager</title>
 <link rel="stylesheet" href="css/style.css">
+<script>
+  if (localStorage.getItem("bathla-theme") === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+</script>
 </head>
 <body>
 <div class="app-shell">
@@ -16,6 +21,7 @@
     <div class="user-info">
       <span class="user-name" id="current-user-name">…</span>
       <div class="avatar" id="current-user-avatar"></div>
+      <button class="theme-toggle" aria-label="Toggle theme"></button>
       <button class="btn-secondary" id="edit-name-btn">Edit name</button>
       <button class="btn-secondary" id="logout-btn">Log out</button>
     </div>

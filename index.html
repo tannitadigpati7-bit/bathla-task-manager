@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bathla Task Manager — Sign In</title>
 <link rel="stylesheet" href="css/style.css">
+<script>
+  if (localStorage.getItem("bathla-theme") === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+</script>
 </head>
 <body>
 <div class="center-screen">
+  <button class="theme-toggle" aria-label="Toggle theme"></button>
   <div class="auth-card">
     <div class="brand-mark">B</div>
     <h1>Bathla Task Manager</h1>
