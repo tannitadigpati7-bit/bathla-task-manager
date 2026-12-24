@@ -241,11 +241,10 @@ function matchesFilter(task) {
   return true;
 }
 
+// Only the person a task is assigned to (or an admin) can mark it
+// complete/reopen it — the assigner can't close out someone else's task.
 function canModify(task) {
-  return isAdmin
-    || task.assignedByUid === currentUser.uid
-    || task.assignedToUid === currentUser.uid
-    || task.createdByUid === currentUser.uid;
+  return isAdmin || task.assignedToUid === currentUser.uid;
 }
 
 function canDelete(task) {

@@ -28,8 +28,8 @@ service cloud.firestore {
     //   audit trail of who actually entered the task). assignedByUid must also
     //   be your own uid UNLESS you're an admin, in which case you may set it to
     //   anyone — used for "log this task as assigned by my manager" entries.
-    // - Update: the assigner, the assignee, the original creator, or an admin
-    //   (covers marking complete/reopening and reassigning).
+    // - Update (mark complete/reopen): only the assignee or an admin — the
+    //   assigner can't close out a task that isn't theirs to finish.
     // - Delete: the assigner, the original creator, or an admin.
     match /tasks/{taskId} {
       allow read: if request.auth != null;
@@ -39,10 +39,7 @@ service cloud.firestore {
         && (request.resource.data.assignedByUid == request.auth.uid || isAdmin());
 
       allow update: if request.auth != null
-        && (resource.data.assignedByUid == request.auth.uid
-            || resource.data.assignedToUid == request.auth.uid
-            || resource.data.createdByUid == request.auth.uid
-            || isAdmin());
+        && (resource.data.assignedToUid == request.auth.uid || isAdmin());
 
       allow delete: if request.auth != null
         && (resource.data.assignedByUid == request.auth.uid
