@@ -8,7 +8,7 @@ import {
 // Keep this list in sync with the isAdmin() UID list in firestore.rules.
 // Only these accounts get the "Assigned by" override in the task form.
 const ADMIN_UIDS = [
-  // "PASTE_ADMIN_UID_HERE",
+  "YLiHE2o94BelO6QyvjGV3zecI5H3",
 ];
 
 let currentUser = null;

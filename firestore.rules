@@ -9,7 +9,7 @@ service cloud.firestore {
     // Authentication → Users → the "User UID" column.
     function isAdmin() {
       return request.auth.uid in [
-        // "PASTE_ADMIN_UID_HERE"
+        "YLiHE2o94BelO6QyvjGV3zecI5H3"
       ];
     }
 
