@@ -10,8 +10,8 @@
   --accent-soft: #4a3c1e;
   --accent-hover: #e3b35c;
   --accent-grad: #d8a33d;
-  --danger: #b5462f;
-  --success: #6fa287;
+  --danger: #8c1f36;
+  --success: #8a9d7f;
   --warn: #e0b04d;
   --radius: 14px;
   --radius-sm: 9px;
@@ -166,10 +166,10 @@ button { cursor: pointer; font-family: inherit; }
   transition: all 0.15s ease;
 }
 .btn-small:hover { background: #343945; transform: translateY(-1px); }
-.btn-small.danger { background: rgba(181,70,47,0.12); color: var(--danger); }
-.btn-small.danger:hover { background: rgba(181,70,47,0.22); }
-.btn-small.success { background: rgba(111,162,135,0.12); color: var(--success); }
-.btn-small.success:hover { background: rgba(111,162,135,0.22); }
+.btn-small.danger { background: rgba(140,31,54,0.12); color: var(--danger); }
+.btn-small.danger:hover { background: rgba(140,31,54,0.22); }
+.btn-small.success { background: rgba(138,157,127,0.12); color: var(--success); }
+.btn-small.success:hover { background: rgba(138,157,127,0.22); }
 
 .error-msg {
   color: var(--danger);
@@ -380,8 +380,8 @@ button { cursor: pointer; font-family: inherit; }
   color: var(--accent);
   white-space: nowrap;
 }
-.deadline-tag.overdue { background: rgba(181,70,47,0.14); color: var(--danger); }
-.deadline-tag.done { background: rgba(111,162,135,0.14); color: var(--success); }
+.deadline-tag.overdue { background: rgba(140,31,54,0.14); color: var(--danger); }
+.deadline-tag.done { background: rgba(138,157,127,0.14); color: var(--success); }
 .deadline-tag.soon { background: rgba(224,176,77,0.14); color: var(--warn); }
 
 .task-actions { display: flex; gap: 8px; }
