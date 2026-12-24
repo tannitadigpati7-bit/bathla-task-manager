@@ -1,8 +1,5 @@
 :root {
   --bg: #120f17;
-  --bg-grad: radial-gradient(ellipse 1100px 600px at 15% -10%, rgba(255,107,129,0.16), transparent),
-             radial-gradient(ellipse 900px 550px at 100% 0%, rgba(255,184,107,0.12), transparent),
-             radial-gradient(ellipse 800px 500px at 90% 100%, rgba(45,212,191,0.07), transparent);
   --panel: #1b1722;
   --panel-soft: #16131c;
   --panel-border: #2d2733;
@@ -12,7 +9,7 @@
   --accent: #ff6b81;
   --accent-soft: #4a2f3b;
   --accent-hover: #ff8095;
-  --accent-grad: linear-gradient(135deg, #ff6b81, #ffb86b);
+  --accent-grad: #ff6b81;
   --danger: #fb6477;
   --success: #2dd4af;
   --warn: #ffc24b;
@@ -29,8 +26,6 @@ body {
   margin: 0;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   background-color: var(--bg);
-  background-image: var(--bg-grad);
-  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
