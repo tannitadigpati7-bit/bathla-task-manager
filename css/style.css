@@ -1,18 +1,18 @@
 :root {
-  --bg: #1b2632;
-  --panel: #223040;
-  --panel-soft: #1a2430;
-  --panel-border: #334459;
-  --text: #eee9df;
-  --text-dim: #b7aea0;
-  --text-faint: #8a8275;
-  --accent: #ffb162;
-  --accent-soft: #4a3522;
-  --accent-hover: #ffc17e;
-  --accent-grad: #ffb162;
-  --danger: #c1573f;
+  --bg: #182430;
+  --panel: #1f2e3c;
+  --panel-soft: #141e28;
+  --panel-border: #2d3f52;
+  --text: #ede6d6;
+  --text-dim: #b8ac92;
+  --text-faint: #8a8068;
+  --accent: #d8a33d;
+  --accent-soft: #4a3c1e;
+  --accent-hover: #e3b35c;
+  --accent-grad: #d8a33d;
+  --danger: #b5462f;
   --success: #6fa287;
-  --warn: #d99448;
+  --warn: #e0b04d;
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 8px 30px rgba(0,0,0,0.4);
@@ -73,7 +73,7 @@ a { color: var(--accent); }
   font-size: 18px;
   color: #fff;
   margin-bottom: 18px;
-  box-shadow: 0 6px 18px rgba(255,177,98,0.35);
+  box-shadow: 0 6px 18px rgba(216,163,61,0.35);
 }
 
 .auth-card h1 {
@@ -121,7 +121,7 @@ select {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(255,177,98,0.15);
+  box-shadow: 0 0 0 3px rgba(216,163,61,0.15);
 }
 
 input::placeholder, textarea::placeholder { color: var(--text-faint); }
@@ -166,8 +166,8 @@ button { cursor: pointer; font-family: inherit; }
   transition: all 0.15s ease;
 }
 .btn-small:hover { background: #343945; transform: translateY(-1px); }
-.btn-small.danger { background: rgba(193,87,63,0.12); color: var(--danger); }
-.btn-small.danger:hover { background: rgba(193,87,63,0.22); }
+.btn-small.danger { background: rgba(181,70,47,0.12); color: var(--danger); }
+.btn-small.danger:hover { background: rgba(181,70,47,0.22); }
 .btn-small.success { background: rgba(111,162,135,0.12); color: var(--success); }
 .btn-small.success:hover { background: rgba(111,162,135,0.22); }
 
@@ -376,13 +376,13 @@ button { cursor: pointer; font-family: inherit; }
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 20px;
-  background: rgba(255,177,98,0.14);
+  background: rgba(216,163,61,0.14);
   color: var(--accent);
   white-space: nowrap;
 }
-.deadline-tag.overdue { background: rgba(193,87,63,0.14); color: var(--danger); }
+.deadline-tag.overdue { background: rgba(181,70,47,0.14); color: var(--danger); }
 .deadline-tag.done { background: rgba(111,162,135,0.14); color: var(--success); }
-.deadline-tag.soon { background: rgba(217,148,72,0.14); color: var(--warn); }
+.deadline-tag.soon { background: rgba(224,176,77,0.14); color: var(--warn); }
 
 .task-actions { display: flex; gap: 8px; }
 
