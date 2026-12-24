@@ -238,8 +238,8 @@ button { cursor: pointer; font-family: inherit; }
 .btn-small:hover { background: var(--panel-hover); transform: translateY(-1px); }
 .btn-small.danger { background: var(--danger-tint); color: var(--danger); }
 .btn-small.danger:hover { background: var(--danger-tint-strong); }
-.btn-small.success { background: var(--success-tint); color: var(--success); }
-.btn-small.success:hover { background: var(--success-tint-strong); }
+.btn-small.success { background: var(--success); color: #fff; }
+.btn-small.success:hover { filter: brightness(1.12); }
 
 .error-msg {
   color: var(--danger);
