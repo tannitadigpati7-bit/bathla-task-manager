@@ -87,6 +87,29 @@ currently rename themselves in the UI — if you want that, it's a small additio
 - If an employee leaves, delete their user in Firebase console → Authentication,
   and optionally delete their `users/{uid}` Firestore doc.
 
+## Making someone an admin
+
+Admins can log a task as "assigned by" someone other than themselves (e.g. entering
+a task on a manager's behalf). Everyone else can only create tasks as themselves —
+this is enforced in `firestore.rules`, not just hidden in the UI.
+
+1. Firebase console → **Authentication → Users**, find the account, copy its **User UID**.
+2. In `firestore.rules`, add it inside the `isAdmin()` function's list, e.g.:
+   ```
+   function isAdmin() {
+     return request.auth.uid in [
+       "abc123yourActualUid"
+     ];
+   }
+   ```
+   Publish the updated rules in the Firestore **Rules** tab.
+3. In `js/dashboard.js`, add the same UID to the `ADMIN_UIDS` array near the top of the file.
+4. Commit and push both files.
+
+Admins get an extra "Assigned by" dropdown in the task form. Every task still records
+`createdByUid` — the account that actually entered it — so there's always a real
+audit trail even for tasks logged on someone else's behalf.
+
 ## Local development
 
 No build step — open `index.html` directly, or serve the folder with any static

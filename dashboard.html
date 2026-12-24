@@ -12,6 +12,7 @@
     <div class="brand">Bathla Task Manager</div>
     <div class="user-info">
       <span id="current-user-name">…</span>
+      <button class="btn-secondary" id="edit-name-btn">Edit name</button>
       <button class="btn-secondary" id="logout-btn">Log out</button>
     </div>
   </div>
@@ -30,6 +31,13 @@
 
         <label for="task-desc">Description</label>
         <textarea id="task-desc" rows="3" maxlength="2000"></textarea>
+
+        <div class="form-row" id="assigned-by-row" style="display:none;">
+          <div>
+            <label for="task-assigner">Assigned by</label>
+            <select id="task-assigner"></select>
+          </div>
+        </div>
 
         <div class="form-row">
           <div>

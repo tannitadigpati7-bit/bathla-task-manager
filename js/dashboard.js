@@ -5,17 +5,27 @@ import {
   onSnapshot, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+// Keep this list in sync with the isAdmin() UID list in firestore.rules.
+// Only these accounts get the "Assigned by" override in the task form.
+const ADMIN_UIDS = [
+  // "PASTE_ADMIN_UID_HERE",
+];
+
 let currentUser = null;
 let usersById = new Map();
 let allTasks = [];
 let activeFilter = "all";
+let isAdmin = false;
 
 const currentUserNameEl = document.getElementById("current-user-name");
 const logoutBtn = document.getElementById("logout-btn");
+const editNameBtn = document.getElementById("edit-name-btn");
 const toggleFormBtn = document.getElementById("toggle-form-btn");
 const taskForm = document.getElementById("task-form");
 const taskError = document.getElementById("task-error");
 const taskSubmitBtn = document.getElementById("task-submit-btn");
+const assignedByRow = document.getElementById("assigned-by-row");
+const assignerSelect = document.getElementById("task-assigner");
 const assigneeSelect = document.getElementById("task-assignee");
 const activeList = document.getElementById("active-task-list");
 const pastList = document.getElementById("past-task-list");
@@ -27,12 +37,24 @@ onAuthStateChanged(auth, (user) => {
     return;
   }
   currentUser = user;
-  currentUserNameEl.textContent = user.email;
+  isAdmin = ADMIN_UIDS.includes(user.uid);
+  assignedByRow.style.display = isAdmin ? "" : "none";
   subscribeUsers();
   subscribeTasks();
 });
 
 logoutBtn.addEventListener("click", () => signOut(auth));
+
+editNameBtn.addEventListener("click", async () => {
+  const me = usersById.get(currentUser.uid);
+  const newName = prompt("Your display name:", me ? me.name : "");
+  if (!newName || !newName.trim()) return;
+  try {
+    await updateDoc(doc(db, "users", currentUser.uid), { name: newName.trim() });
+  } catch (err) {
+    alert("Could not update name: " + err.message);
+  }
+});
 
 toggleFormBtn.addEventListener("click", () => {
   taskForm.classList.toggle("hidden");
@@ -52,15 +74,29 @@ function subscribeUsers() {
   onSnapshot(q, (snap) => {
     usersById = new Map();
     assigneeSelect.innerHTML = "";
+    assignerSelect.innerHTML = "";
     snap.forEach((docSnap) => {
       const data = docSnap.data();
       usersById.set(docSnap.id, data);
-      const opt = document.createElement("option");
-      opt.value = docSnap.id;
-      opt.textContent = docSnap.id === currentUser.uid ? `${data.name} (me)` : data.name;
-      assigneeSelect.appendChild(opt);
+
+      const assigneeOpt = document.createElement("option");
+      assigneeOpt.value = docSnap.id;
+      assigneeOpt.textContent = docSnap.id === currentUser.uid ? `${data.name} (me)` : data.name;
+      assigneeSelect.appendChild(assigneeOpt);
+
+      if (isAdmin) {
+        const assignerOpt = document.createElement("option");
+        assignerOpt.value = docSnap.id;
+        assignerOpt.textContent = docSnap.id === currentUser.uid ? `${data.name} (me)` : data.name;
+        assignerSelect.appendChild(assignerOpt);
+      }
     });
-    if (currentUser) assigneeSelect.value = currentUser.uid;
+    if (currentUser) {
+      assigneeSelect.value = currentUser.uid;
+      if (isAdmin) assignerSelect.value = currentUser.uid;
+      const me = usersById.get(currentUser.uid);
+      currentUserNameEl.textContent = me ? me.name : currentUser.email;
+    }
     render();
   });
 }
@@ -95,12 +131,27 @@ taskForm.addEventListener("submit", async (e) => {
   const assignee = usersById.get(assigneeUid);
   const me = usersById.get(currentUser.uid);
 
+  // Normally the assigner is always whoever is creating the task. Only an
+  // admin account (ADMIN_UIDS) can log a task as assigned by someone else;
+  // createdByUid always records who actually entered it, so there's still
+  // a true audit trail even when assignedByUid is overridden.
+  let assignedByUid = currentUser.uid;
+  let assignedByName = me ? me.name : currentUser.email;
+  if (isAdmin) {
+    const chosenAssigner = usersById.get(assignerSelect.value);
+    if (chosenAssigner) {
+      assignedByUid = assignerSelect.value;
+      assignedByName = chosenAssigner.name;
+    }
+  }
+
   try {
     await addDoc(collection(db, "tasks"), {
       title,
       description,
-      assignedByUid: currentUser.uid,
-      assignedByName: me ? me.name : currentUser.email,
+      createdByUid: currentUser.uid,
+      assignedByUid,
+      assignedByName,
       assignedToUid: assigneeUid,
       assignedToName: assignee ? assignee.name : "Unknown",
       deadline,
@@ -110,6 +161,7 @@ taskForm.addEventListener("submit", async (e) => {
     });
     taskForm.reset();
     assigneeSelect.value = currentUser.uid;
+    if (isAdmin) assignerSelect.value = currentUser.uid;
     taskForm.classList.add("hidden");
   } catch (err) {
     taskError.textContent = "Could not create task: " + err.message;
@@ -132,11 +184,16 @@ function matchesFilter(task) {
 }
 
 function canModify(task) {
-  return task.assignedByUid === currentUser.uid || task.assignedToUid === currentUser.uid;
+  return isAdmin
+    || task.assignedByUid === currentUser.uid
+    || task.assignedToUid === currentUser.uid
+    || task.createdByUid === currentUser.uid;
 }
 
 function canDelete(task) {
-  return task.assignedByUid === currentUser.uid;
+  return isAdmin
+    || task.assignedByUid === currentUser.uid
+    || task.createdByUid === currentUser.uid;
 }
 
 function formatDate(dateStr) {

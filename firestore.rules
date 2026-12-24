@@ -3,6 +3,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Hardcoded admin accounts. Only these UIDs may log a task as "assigned by"
+    // someone other than themselves (see tasks.create below). Keep this list in
+    // sync with ADMIN_UIDS in js/dashboard.js. Get a UID from Firebase console →
+    // Authentication → Users → the "User UID" column.
+    function isAdmin() {
+      return request.auth.uid in [
+        // "PASTE_ADMIN_UID_HERE"
+      ];
+    }
+
     // Each employee has one profile doc, keyed by their own Firebase Auth uid.
     // Anyone signed in can read the directory (needed for the assignee dropdown);
     // only the owner can write their own profile.
@@ -12,23 +22,30 @@ service cloud.firestore {
     }
 
     // Tasks are readable by any signed-in employee.
-    // - Create: only as yourself (assignedByUid must be your own uid) — stops
-    //   someone from forging a task that claims to come from someone else.
-    // - Update: only the person who assigned it or the person it's assigned to
+    // - Create: createdByUid must always be your own uid (the true, unforgeable
+    //   audit trail of who actually entered the task). assignedByUid must also
+    //   be your own uid UNLESS you're an admin, in which case you may set it to
+    //   anyone — used for "log this task as assigned by my manager" entries.
+    // - Update: the assigner, the assignee, the original creator, or an admin
     //   (covers marking complete/reopening and reassigning).
-    // - Delete: only the person who originally assigned it.
+    // - Delete: the assigner, the original creator, or an admin.
     match /tasks/{taskId} {
       allow read: if request.auth != null;
 
       allow create: if request.auth != null
-        && request.resource.data.assignedByUid == request.auth.uid;
+        && request.resource.data.createdByUid == request.auth.uid
+        && (request.resource.data.assignedByUid == request.auth.uid || isAdmin());
 
       allow update: if request.auth != null
         && (resource.data.assignedByUid == request.auth.uid
-            || resource.data.assignedToUid == request.auth.uid);
+            || resource.data.assignedToUid == request.auth.uid
+            || resource.data.createdByUid == request.auth.uid
+            || isAdmin());
 
       allow delete: if request.auth != null
-        && resource.data.assignedByUid == request.auth.uid;
+        && (resource.data.assignedByUid == request.auth.uid
+            || resource.data.createdByUid == request.auth.uid
+            || isAdmin());
     }
   }
 }
