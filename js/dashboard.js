@@ -14,7 +14,7 @@ const ADMIN_UIDS = [
   "82UNxYflzbZN4a190MRiRP2f5aw1",
 ];
 
-const AVATAR_COLORS = ["#5b7fff", "#7a5bff", "#3fcf8e", "#f0ad4e", "#ef6868", "#2fb8c7", "#d868ef"];
+const AVATAR_COLORS = ["#ff6b81", "#ffb86b", "#2dd4af", "#ffc24b", "#9d6bff", "#ff8fa3", "#4fd1c5", "#ff9e4d"];
 
 let currentUser = null;
 let usersById = new Map();

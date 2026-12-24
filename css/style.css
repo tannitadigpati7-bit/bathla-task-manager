@@ -1,23 +1,24 @@
 :root {
-  --bg: #0b0d12;
-  --bg-grad: radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(79,124,255,0.14), transparent),
-             radial-gradient(ellipse 900px 500px at 100% 100%, rgba(63,185,124,0.08), transparent);
-  --panel: #151822;
-  --panel-soft: #11141c;
-  --panel-border: #262a36;
-  --text: #edeef2;
-  --text-dim: #969db0;
-  --text-faint: #6b7184;
-  --accent: #5b7fff;
-  --accent-soft: #3b4668;
-  --accent-hover: #4a6ce8;
-  --accent-grad: linear-gradient(135deg, #5b7fff, #7a5bff);
-  --danger: #ef6868;
-  --success: #3fcf8e;
-  --warn: #f0ad4e;
+  --bg: #120f17;
+  --bg-grad: radial-gradient(ellipse 1100px 600px at 15% -10%, rgba(255,107,129,0.16), transparent),
+             radial-gradient(ellipse 900px 550px at 100% 0%, rgba(255,184,107,0.12), transparent),
+             radial-gradient(ellipse 800px 500px at 90% 100%, rgba(45,212,191,0.07), transparent);
+  --panel: #1b1722;
+  --panel-soft: #16131c;
+  --panel-border: #2d2733;
+  --text: #f3eef2;
+  --text-dim: #a69bab;
+  --text-faint: #786e7e;
+  --accent: #ff6b81;
+  --accent-soft: #4a2f3b;
+  --accent-hover: #ff8095;
+  --accent-grad: linear-gradient(135deg, #ff6b81, #ffb86b);
+  --danger: #fb6477;
+  --success: #2dd4af;
+  --warn: #ffc24b;
   --radius: 14px;
   --radius-sm: 9px;
-  --shadow: 0 8px 30px rgba(0,0,0,0.35);
+  --shadow: 0 8px 30px rgba(0,0,0,0.4);
 }
 
 * { box-sizing: border-box; }
@@ -77,7 +78,7 @@ a { color: var(--accent); }
   font-size: 18px;
   color: #fff;
   margin-bottom: 18px;
-  box-shadow: 0 6px 18px rgba(91,127,255,0.35);
+  box-shadow: 0 6px 18px rgba(255,107,129,0.35);
 }
 
 .auth-card h1 {
@@ -125,7 +126,7 @@ select {
 input:focus, select:focus, textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(91,127,255,0.15);
+  box-shadow: 0 0 0 3px rgba(255,107,129,0.15);
 }
 
 input::placeholder, textarea::placeholder { color: var(--text-faint); }
@@ -380,7 +381,7 @@ button { cursor: pointer; font-family: inherit; }
   font-weight: 600;
   padding: 3px 10px;
   border-radius: 20px;
-  background: rgba(91,127,255,0.14);
+  background: rgba(255,107,129,0.14);
   color: var(--accent);
   white-space: nowrap;
 }
