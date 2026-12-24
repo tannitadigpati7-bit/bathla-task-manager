@@ -27,7 +27,7 @@ export function toggleTheme() {
 export function updateToggleIcons() {
   const isDark = currentTheme() === "dark";
   document.querySelectorAll(".theme-toggle").forEach((btn) => {
-    btn.textContent = isDark ? "☀" : "☾";
+    btn.textContent = isDark ? "☀️" : "🌙";
     btn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
   });
 }
