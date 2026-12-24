@@ -20,7 +20,7 @@ form.addEventListener("submit", async (e) => {
   e.preventDefault();
   errorMsg.textContent = "";
   loginBtn.disabled = true;
-  loginBtn.textContent = "Signing in…";
+  loginBtn.innerHTML = '<span class="spinner"></span>Signing in…';
 
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;

@@ -14,16 +14,22 @@ const ADMIN_UIDS = [
   "82UNxYflzbZN4a190MRiRP2f5aw1",
 ];
 
+const AVATAR_COLORS = ["#5b7fff", "#7a5bff", "#3fcf8e", "#f0ad4e", "#ef6868", "#2fb8c7", "#d868ef"];
+
 let currentUser = null;
 let usersById = new Map();
 let allTasks = [];
 let activeFilter = "all";
+let searchTerm = "";
 let isAdmin = false;
 
 const currentUserNameEl = document.getElementById("current-user-name");
+const currentUserAvatarEl = document.getElementById("current-user-avatar");
 const logoutBtn = document.getElementById("logout-btn");
 const editNameBtn = document.getElementById("edit-name-btn");
 const toggleFormBtn = document.getElementById("toggle-form-btn");
+const taskModalBackdrop = document.getElementById("task-modal-backdrop");
+const taskCancelBtn = document.getElementById("task-cancel-btn");
 const taskForm = document.getElementById("task-form");
 const taskError = document.getElementById("task-error");
 const taskSubmitBtn = document.getElementById("task-submit-btn");
@@ -32,7 +38,15 @@ const assignerSelect = document.getElementById("task-assigner");
 const assigneeSelect = document.getElementById("task-assignee");
 const activeList = document.getElementById("active-task-list");
 const pastList = document.getElementById("past-task-list");
+const activeCountEl = document.getElementById("active-count");
+const pastCountEl = document.getElementById("past-count");
 const tabs = document.querySelectorAll(".tab");
+const searchInput = document.getElementById("search-input");
+const toastStack = document.getElementById("toast-stack");
+const confirmBackdrop = document.getElementById("confirm-modal-backdrop");
+const confirmTitle = document.getElementById("confirm-modal-title");
+const confirmOkBtn = document.getElementById("confirm-modal-ok");
+const confirmCancelBtn = document.getElementById("confirm-modal-cancel");
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -59,14 +73,29 @@ editNameBtn.addEventListener("click", async () => {
   if (!newName || !newName.trim()) return;
   try {
     await updateDoc(doc(db, "users", currentUser.uid), { name: newName.trim() });
+    showToast("Name updated.", "success");
   } catch (err) {
-    alert("Could not update name: " + err.message);
+    showToast("Could not update name: " + err.message, "error");
   }
 });
 
-toggleFormBtn.addEventListener("click", () => {
-  taskForm.classList.toggle("hidden");
+toggleFormBtn.addEventListener("click", () => openTaskModal());
+taskCancelBtn.addEventListener("click", () => closeTaskModal());
+taskModalBackdrop.addEventListener("click", (e) => {
+  if (e.target === taskModalBackdrop) closeTaskModal();
 });
+
+function openTaskModal() {
+  taskModalBackdrop.classList.remove("hidden");
+  document.getElementById("task-title").focus();
+}
+function closeTaskModal() {
+  taskModalBackdrop.classList.add("hidden");
+  taskForm.reset();
+  taskError.textContent = "";
+  assigneeSelect.value = currentUser.uid;
+  if (isAdmin) assignerSelect.value = currentUser.uid;
+}
 
 tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
@@ -75,6 +104,11 @@ tabs.forEach((tab) => {
     activeFilter = tab.dataset.filter;
     render();
   });
+});
+
+searchInput.addEventListener("input", () => {
+  searchTerm = searchInput.value.trim().toLowerCase();
+  render();
 });
 
 function subscribeUsers() {
@@ -103,7 +137,10 @@ function subscribeUsers() {
       assigneeSelect.value = currentUser.uid;
       if (isAdmin) assignerSelect.value = currentUser.uid;
       const me = usersById.get(currentUser.uid);
-      currentUserNameEl.textContent = me ? me.name : currentUser.email;
+      const myName = me ? me.name : currentUser.email;
+      currentUserNameEl.textContent = myName;
+      currentUserAvatarEl.textContent = initialsOf(myName);
+      currentUserAvatarEl.style.background = colorFor(currentUser.uid);
     }
     render();
   });
@@ -116,7 +153,7 @@ function subscribeTasks() {
     snap.forEach((docSnap) => allTasks.push({ id: docSnap.id, ...docSnap.data() }));
     render();
   }, (err) => {
-    activeList.innerHTML = `<div class="empty-state">Failed to load tasks: ${err.message}</div>`;
+    activeList.innerHTML = `<div class="empty-state">Failed to load tasks: ${escapeHtml(err.message)}</div>`;
   });
 }
 
@@ -124,6 +161,7 @@ taskForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   taskError.textContent = "";
   taskSubmitBtn.disabled = true;
+  taskSubmitBtn.innerHTML = '<span class="spinner"></span>Creating…';
 
   const title = document.getElementById("task-title").value.trim();
   const description = document.getElementById("task-desc").value.trim();
@@ -133,6 +171,7 @@ taskForm.addEventListener("submit", async (e) => {
   if (!title || !assigneeUid || !deadline) {
     taskError.textContent = "Please fill in all required fields.";
     taskSubmitBtn.disabled = false;
+    taskSubmitBtn.textContent = "Create task";
     return;
   }
 
@@ -167,14 +206,13 @@ taskForm.addEventListener("submit", async (e) => {
       createdAt: serverTimestamp(),
       completedAt: null
     });
-    taskForm.reset();
-    assigneeSelect.value = currentUser.uid;
-    if (isAdmin) assignerSelect.value = currentUser.uid;
-    taskForm.classList.add("hidden");
+    closeTaskModal();
+    showToast("Task created.", "success");
   } catch (err) {
     taskError.textContent = "Could not create task: " + err.message;
   } finally {
     taskSubmitBtn.disabled = false;
+    taskSubmitBtn.textContent = "Create task";
   }
 });
 
@@ -185,9 +223,21 @@ function isOverdue(task) {
   return new Date(task.deadline) < today;
 }
 
+function isDueSoon(task) {
+  if (task.status !== "active" || isOverdue(task)) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = (new Date(task.deadline) - today) / 86400000;
+  return diffDays <= 2;
+}
+
 function matchesFilter(task) {
-  if (activeFilter === "to-me") return task.assignedToUid === currentUser.uid;
-  if (activeFilter === "by-me") return task.assignedByUid === currentUser.uid;
+  if (activeFilter === "to-me" && task.assignedToUid !== currentUser.uid) return false;
+  if (activeFilter === "by-me" && task.assignedByUid !== currentUser.uid) return false;
+  if (searchTerm) {
+    const haystack = `${task.title} ${task.description || ""} ${task.assignedToName} ${task.assignedByName}`.toLowerCase();
+    if (!haystack.includes(searchTerm)) return false;
+  }
   return true;
 }
 
@@ -210,11 +260,39 @@ function formatDate(dateStr) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+function relativeDueLabel(task) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const due = new Date(task.deadline + "T00:00:00");
+  const diffDays = Math.round((due - today) / 86400000);
+  if (diffDays === 0) return "Due today";
+  if (diffDays === 1) return "Due tomorrow";
+  if (diffDays === -1) return "1 day overdue";
+  if (diffDays < -1) return `${Math.abs(diffDays)} days overdue`;
+  return `Due ${formatDate(task.deadline)}`;
+}
+
+function initialsOf(name) {
+  if (!name) return "?";
+  return name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("");
+}
+
+function colorFor(uid) {
+  let hash = 0;
+  for (let i = 0; i < uid.length; i++) hash = (hash * 31 + uid.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+}
+
+function avatarHtml(uid, name) {
+  return `<span class="avatar sm" style="background:${colorFor(uid)}">${escapeHtml(initialsOf(name))}</span>`;
+}
+
 function taskCardHtml(task) {
   const overdue = isOverdue(task);
+  const soon = isDueSoon(task);
   const done = task.status === "done";
-  const tagClass = done ? "done" : overdue ? "overdue" : "";
-  const tagText = done ? "Completed" : overdue ? "Overdue" : `Due ${formatDate(task.deadline)}`;
+  const tagClass = done ? "done" : overdue ? "overdue" : soon ? "soon" : "";
+  const tagText = done ? "Completed" : relativeDueLabel(task);
 
   let actions = "";
   if (!done && canModify(task)) {
@@ -224,11 +302,11 @@ function taskCardHtml(task) {
     actions += `<button class="btn-small" data-action="reopen" data-id="${task.id}">Reopen</button>`;
   }
   if (canDelete(task)) {
-    actions += `<button class="btn-small danger" data-action="delete" data-id="${task.id}">Delete</button>`;
+    actions += `<button class="btn-small danger" data-action="delete" data-id="${task.id}" data-title="${escapeHtml(task.title)}">Delete</button>`;
   }
 
   return `
-    <div class="task-card ${overdue ? "overdue" : ""}">
+    <div class="task-card ${overdue ? "overdue" : ""} ${done ? "done" : ""}">
       <div class="task-top">
         <div>
           <p class="task-title">${escapeHtml(task.title)}</p>
@@ -237,8 +315,8 @@ function taskCardHtml(task) {
         <span class="deadline-tag ${tagClass}">${tagText}</span>
       </div>
       <div class="task-meta">
-        <span>Assigned by <b>${escapeHtml(task.assignedByName)}</b></span>
-        <span>Assigned to <b>${escapeHtml(task.assignedToName)}</b></span>
+        <span class="meta-item">${avatarHtml(task.assignedByUid, task.assignedByName)} Assigned by <b>${escapeHtml(task.assignedByName)}</b></span>
+        <span class="meta-item">${avatarHtml(task.assignedToUid, task.assignedToName)} Assigned to <b>${escapeHtml(task.assignedToName)}</b></span>
       </div>
       <div class="task-actions">${actions}</div>
     </div>
@@ -260,14 +338,19 @@ function render() {
   const past = filtered.filter((t) => t.status === "done")
     .sort((a, b) => (a.deadline < b.deadline ? 1 : -1));
 
+  activeCountEl.textContent = active.length;
+  pastCountEl.textContent = past.length;
+
   activeList.innerHTML = active.length
     ? active.map(taskCardHtml).join("")
-    : '<div class="empty-state">No active tasks.</div>';
+    : '<div class="empty-state"><span class="empty-icon">✓</span>No active tasks.</div>';
 
   pastList.innerHTML = past.length
     ? past.map(taskCardHtml).join("")
-    : '<div class="empty-state">No past tasks.</div>';
+    : '<div class="empty-state"><span class="empty-icon">○</span>No past tasks.</div>';
 }
+
+let pendingDeleteId = null;
 
 document.addEventListener("click", async (e) => {
   const btn = e.target.closest("button[data-action]");
@@ -279,14 +362,51 @@ document.addEventListener("click", async (e) => {
   try {
     if (action === "complete") {
       await updateDoc(ref, { status: "done", completedAt: serverTimestamp() });
+      showToast("Task marked complete.", "success");
     } else if (action === "reopen") {
       await updateDoc(ref, { status: "active", completedAt: null });
+      showToast("Task reopened.", "success");
     } else if (action === "delete") {
-      if (confirm("Delete this task permanently?")) {
-        await deleteDoc(ref);
-      }
+      pendingDeleteId = id;
+      confirmTitle.textContent = `Delete "${btn.dataset.title}"?`;
+      confirmBackdrop.classList.remove("hidden");
     }
   } catch (err) {
-    alert("Action failed: " + err.message);
+    showToast("Action failed: " + err.message, "error");
   }
 });
+
+confirmCancelBtn.addEventListener("click", () => {
+  pendingDeleteId = null;
+  confirmBackdrop.classList.add("hidden");
+});
+confirmBackdrop.addEventListener("click", (e) => {
+  if (e.target === confirmBackdrop) {
+    pendingDeleteId = null;
+    confirmBackdrop.classList.add("hidden");
+  }
+});
+confirmOkBtn.addEventListener("click", async () => {
+  if (!pendingDeleteId) return;
+  const id = pendingDeleteId;
+  pendingDeleteId = null;
+  confirmBackdrop.classList.add("hidden");
+  try {
+    await deleteDoc(doc(db, "tasks", id));
+    showToast("Task deleted.", "success");
+  } catch (err) {
+    showToast("Could not delete task: " + err.message, "error");
+  }
+});
+
+function showToast(message, type = "") {
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  toastStack.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = "opacity 0.3s ease";
+    el.style.opacity = "0";
+    setTimeout(() => el.remove(), 300);
+  }, 3200);
+}

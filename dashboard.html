@@ -9,9 +9,13 @@
 <body>
 <div class="app-shell">
   <div class="topbar">
-    <div class="brand">Bathla Task Manager</div>
+    <div class="brand">
+      <div class="brand-mark">B</div>
+      Bathla Task Manager
+    </div>
     <div class="user-info">
-      <span id="current-user-name">…</span>
+      <span class="user-name" id="current-user-name">…</span>
+      <div class="avatar" id="current-user-avatar"></div>
       <button class="btn-secondary" id="edit-name-btn">Edit name</button>
       <button class="btn-secondary" id="logout-btn">Log out</button>
     </div>
@@ -20,63 +24,91 @@
   <div class="container">
 
     <div class="panel">
+      <div class="panel-header-row">
+        <div class="panel-title" style="margin:0;">Tasks</div>
+        <button class="btn-primary" id="toggle-form-btn" style="width:auto;">+ New task</button>
+      </div>
+
+      <div class="panel-header-row">
+        <div class="tabs" style="margin:0; border:none;">
+          <div class="tab active" data-filter="all">All</div>
+          <div class="tab" data-filter="to-me">Assigned to me</div>
+          <div class="tab" data-filter="by-me">Assigned by me</div>
+        </div>
+        <div class="search-box">
+          <input type="text" id="search-input" placeholder="Search tasks…">
+        </div>
+      </div>
+
       <div class="panel-title">
-        <span>Assign a task</span>
-        <button class="btn-secondary" id="toggle-form-btn">+ New task</button>
+        <span>Active tasks <span class="count-badge" id="active-count">0</span></span>
       </div>
-
-      <form id="task-form" class="hidden">
-        <label for="task-title">Title</label>
-        <input type="text" id="task-title" required maxlength="120">
-
-        <label for="task-desc">Description</label>
-        <textarea id="task-desc" rows="3" maxlength="2000"></textarea>
-
-        <div class="form-row" id="assigned-by-row" style="display:none;">
-          <div>
-            <label for="task-assigner">Assigned by</label>
-            <select id="task-assigner"></select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label for="task-assignee">Assign to</label>
-            <select id="task-assignee" required></select>
-          </div>
-          <div>
-            <label for="task-deadline">Deadline</label>
-            <input type="date" id="task-deadline" required>
-          </div>
-        </div>
-
-        <div class="error-msg" id="task-error"></div>
-        <button type="submit" class="btn-primary" id="task-submit-btn">Create task</button>
-      </form>
-    </div>
-
-    <div class="panel">
-      <div class="tabs">
-        <div class="tab active" data-filter="all">All</div>
-        <div class="tab" data-filter="to-me">Assigned to me</div>
-        <div class="tab" data-filter="by-me">Assigned by me</div>
-      </div>
-
-      <div class="panel-title" style="margin-bottom:10px;">Active tasks</div>
       <div class="task-list" id="active-task-list">
-        <div class="empty-state">Loading…</div>
+        <div class="empty-state"><span class="spinner"></span>Loading…</div>
       </div>
     </div>
 
     <div class="panel">
-      <div class="panel-title">Past tasks</div>
+      <div class="panel-title">
+        <span>Past tasks <span class="count-badge" id="past-count">0</span></span>
+      </div>
       <div class="task-list" id="past-task-list">
-        <div class="empty-state">Loading…</div>
+        <div class="empty-state"><span class="spinner"></span>Loading…</div>
       </div>
     </div>
 
   </div>
 </div>
+
+<div class="modal-backdrop hidden" id="task-modal-backdrop">
+  <div class="modal">
+    <h2>New task</h2>
+    <form id="task-form">
+      <label for="task-title">Title</label>
+      <input type="text" id="task-title" required maxlength="120" placeholder="e.g. Update stock count for Q4">
+
+      <label for="task-desc">Description</label>
+      <textarea id="task-desc" rows="3" maxlength="2000" placeholder="Optional details…"></textarea>
+
+      <div class="form-row" id="assigned-by-row" style="display:none;">
+        <div>
+          <label for="task-assigner">Assigned by</label>
+          <select id="task-assigner"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="task-assignee">Assign to</label>
+          <select id="task-assignee" required></select>
+        </div>
+        <div>
+          <label for="task-deadline">Deadline</label>
+          <input type="date" id="task-deadline" required>
+        </div>
+      </div>
+
+      <div class="error-msg" id="task-error"></div>
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary" id="task-submit-btn">Create task</button>
+        <button type="button" class="btn-secondary" id="task-cancel-btn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="confirm-modal-backdrop">
+  <div class="modal" style="max-width:360px;">
+    <h2 id="confirm-modal-title">Are you sure?</h2>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" id="confirm-modal-ok" style="background:var(--danger);">Delete</button>
+      <button type="button" class="btn-secondary" id="confirm-modal-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
 
 <script type="module" src="js/dashboard.js"></script>
 </body>
