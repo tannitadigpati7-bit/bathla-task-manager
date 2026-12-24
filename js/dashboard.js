@@ -9,6 +9,8 @@ import {
 // Only these accounts get the "Assigned by" override in the task form.
 const ADMIN_UIDS = [
   "YLiHE2o94BelO6QyvjGV3zecI5H3",
+  "mWCTItSENtWxHyw5iXlGBzrIIz52",
+  "82UNxYflzbZN4a190MRiRP2f5aw1",
 ];
 
 let currentUser = null;
