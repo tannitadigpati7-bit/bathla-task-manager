@@ -4,6 +4,7 @@ import {
   collection, addDoc, updateDoc, deleteDoc, doc,
   onSnapshot, query, orderBy, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { ensureUserProfile } from "./user-profile.js";
 
 // Keep this list in sync with the isAdmin() UID list in firestore.rules.
 // Only these accounts get the "Assigned by" override in the task form.
@@ -33,7 +34,7 @@ const activeList = document.getElementById("active-task-list");
 const pastList = document.getElementById("past-task-list");
 const tabs = document.querySelectorAll(".tab");
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
   if (!user) {
     window.location.href = "index.html";
     return;
@@ -41,6 +42,11 @@ onAuthStateChanged(auth, (user) => {
   currentUser = user;
   isAdmin = ADMIN_UIDS.includes(user.uid);
   assignedByRow.style.display = isAdmin ? "" : "none";
+  try {
+    await ensureUserProfile(user);
+  } catch (err) {
+    console.error("Could not create/verify profile:", err);
+  }
   subscribeUsers();
   subscribeTasks();
 });

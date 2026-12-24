@@ -1,12 +1,10 @@
-import { auth, db } from "./firebase-init.js";
+import { auth } from "./firebase-init.js";
 import {
   signInWithEmailAndPassword,
   onAuthStateChanged,
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  doc, getDoc, setDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { ensureUserProfile } from "./user-profile.js";
 
 const form = document.getElementById("login-form");
 const errorMsg = document.getElementById("error-msg");
@@ -17,21 +15,6 @@ const forgotLink = document.getElementById("forgot-link");
 onAuthStateChanged(auth, (user) => {
   if (user) window.location.href = "dashboard.html";
 });
-
-async function ensureUserProfile(user) {
-  const ref = doc(db, "users", user.uid);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) {
-    const fallbackName = user.email.split("@")[0]
-      .replace(/[._]/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase());
-    await setDoc(ref, {
-      name: fallbackName,
-      email: user.email,
-      createdAt: serverTimestamp()
-    });
-  }
-}
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
