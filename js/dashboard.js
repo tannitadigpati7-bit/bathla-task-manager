@@ -318,6 +318,15 @@ function formatDate(dateStr) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+function formatCreatedAt(createdAt) {
+  // createdAt is a Firestore Timestamp; it reads as null for a brief instant
+  // right after creation (before the server confirms it), so fall back to
+  // "just now" instead of hiding the field.
+  if (!createdAt) return "just now";
+  const d = createdAt.toDate ? createdAt.toDate() : new Date(createdAt);
+  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
 function relativeDueLabel(task) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -375,6 +384,7 @@ function taskCardHtml(task) {
       <div class="task-meta">
         <span class="meta-item">${avatarHtml(task.assignedByUid, task.assignedByName)} Assigned by <b>${escapeHtml(task.assignedByName)}</b></span>
         <span class="meta-item">${avatarHtml(task.assignedToUid, task.assignedToName)} Assigned to <b>${escapeHtml(task.assignedToName)}</b></span>
+        <span class="meta-item">Assigned on <b>${formatCreatedAt(task.createdAt)}</b></span>
       </div>
       <div class="task-actions">${actions}</div>
     </div>
