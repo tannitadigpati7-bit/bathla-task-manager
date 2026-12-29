@@ -6,6 +6,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { ensureUserProfile } from "./user-profile.js";
 import { initThemeToggle } from "./theme.js";
+import {
+  connectGoogleCalendar, trySilentReconnect, isConnectedThisSession,
+  disconnectThisSession, reconcileCalendar, setConnectedFlag, getConnectedFlag
+} from "./calendar-sync.js";
 
 initThemeToggle();
 
@@ -30,6 +34,7 @@ const currentUserNameEl = document.getElementById("current-user-name");
 const currentUserAvatarEl = document.getElementById("current-user-avatar");
 const logoutBtn = document.getElementById("logout-btn");
 const editNameBtn = document.getElementById("edit-name-btn");
+const calendarBtn = document.getElementById("calendar-btn");
 const toggleFormBtn = document.getElementById("toggle-form-btn");
 const taskModalBackdrop = document.getElementById("task-modal-backdrop");
 const taskCancelBtn = document.getElementById("task-cancel-btn");
@@ -66,6 +71,56 @@ onAuthStateChanged(auth, async (user) => {
   }
   subscribeUsers();
   subscribeTasks();
+  initCalendarConnection();
+});
+
+async function initCalendarConnection() {
+  const wasConnected = await getConnectedFlag(currentUser.uid).catch(() => false);
+  if (wasConnected) {
+    const reconnected = await trySilentReconnect();
+    if (reconnected) {
+      updateCalendarButton();
+      syncCalendarNow();
+    } else {
+      // Consent lapsed or this is a new browser — fall back to needing a click.
+      await setConnectedFlag(currentUser.uid, false).catch(() => {});
+      updateCalendarButton();
+    }
+  } else {
+    updateCalendarButton();
+  }
+}
+
+function updateCalendarButton() {
+  calendarBtn.textContent = isConnectedThisSession()
+    ? "Calendar connected ✓"
+    : "Connect Google Calendar";
+}
+
+function syncCalendarNow() {
+  if (!isConnectedThisSession() || !currentUser) return;
+  reconcileCalendar(currentUser.uid, allTasks).catch((err) => {
+    console.error("Calendar sync failed:", err);
+  });
+}
+
+calendarBtn.addEventListener("click", async () => {
+  if (isConnectedThisSession()) {
+    disconnectThisSession();
+    await setConnectedFlag(currentUser.uid, false).catch(() => {});
+    updateCalendarButton();
+    showToast("Google Calendar disconnected for this session.");
+    return;
+  }
+  try {
+    await connectGoogleCalendar();
+    await setConnectedFlag(currentUser.uid, true);
+    updateCalendarButton();
+    syncCalendarNow();
+    showToast("Google Calendar connected — syncing your tasks.", "success");
+  } catch (err) {
+    showToast("Could not connect Google Calendar: " + err.message, "error");
+  }
 });
 
 logoutBtn.addEventListener("click", () => signOut(auth));
@@ -155,6 +210,7 @@ function subscribeTasks() {
     allTasks = [];
     snap.forEach((docSnap) => allTasks.push({ id: docSnap.id, ...docSnap.data() }));
     render();
+    syncCalendarNow();
   }, (err) => {
     activeList.innerHTML = `<div class="empty-state">Failed to load tasks: ${escapeHtml(err.message)}</div>`;
   });

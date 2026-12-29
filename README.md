@@ -110,6 +110,42 @@ Admins get an extra "Assigned by" dropdown in the task form. Every task still re
 `createdByUid` — the account that actually entered it — so there's always a real
 audit trail even for tasks logged on someone else's behalf.
 
+## Google Calendar sync setup
+
+Employees can click "Connect Google Calendar" on the dashboard to sync their active
+tasks to their own primary Google Calendar as all-day events on the deadline date.
+Sync is live while the dashboard tab is open, and reconciles (catches up on anything
+that changed) the moment the tab is reopened — see the main conversation for why a
+tab needs to be open at all (GitHub Pages has no server to push updates in the
+background).
+
+This needs a Google OAuth Client ID, one-time setup in Google Cloud Console:
+
+1. Go to [console.cloud.google.com](https://console.cloud.google.com) and select
+   the same project Firebase created for you (it's the same project — Firebase
+   projects are Google Cloud projects).
+2. **APIs & Services → Library** → search **"Google Calendar API"** → **Enable**.
+3. **APIs & Services → OAuth consent screen**:
+   - User type: **Internal** (available because this project's org is `bathla.com`
+     Google Workspace — this skips Google's public-app verification process and
+     restricts login to `@bathla.com` accounts only).
+   - Fill in an app name (e.g. "Bathla Task Manager") and support email. Save.
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**.
+   - Authorized JavaScript origins: add
+     `https://tannitadigpati7-bit.github.io`.
+   - Create, then copy the **Client ID** (ends in `.apps.googleusercontent.com`).
+5. Open [`js/google-config.js`](./js/google-config.js) in this repo and replace
+   `REPLACE_ME.apps.googleusercontent.com` with that Client ID. Commit and push.
+
+Because the consent screen is set to Internal, only `@bathla.com` Google accounts
+can grant access — nobody outside the organization can connect a calendar.
+
+Each employee's calendar connection and the mapping of task → calendar event are
+stored under `users/{uid}/calendarLinks/{taskId}`, readable/writable only by that
+employee (see `firestore.rules`). Completing a task removes its calendar event;
+reopening it recreates one.
+
 ## Local development
 
 No build step — open `index.html` directly, or serve the folder with any static
